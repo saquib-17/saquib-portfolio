@@ -180,11 +180,35 @@ export const currentlyLearning = {
   ],
 }
 
-// 4 Core Projects: DataMind AI, SmartAI, SpeechScribe AI, TechQuery AI
+// 4 Core Projects: TechQuery AI, DataMind AI, SmartAI, SpeechScribe AI
 export const userProjects = [
   {
-    id: 'datamind-ai',
+    id: 'techquery-ai',
     number: '01',
+    title: 'TechQuery AI',
+    category: 'AI / Full-Stack Development',
+    description:
+      'Full-stack AI interview & placement preparation workbench engineered in a TypeScript monorepo—combining resume-to-JD question generation, a live coding arena, timed OA simulations, DSA/CS progress tracking, and an AI mentor powered by multi-model Groq inference.',
+    technologies: [
+      'React',
+      'JavaScript',
+      'Node.js',
+      'Express.js',
+      'MongoDB Atlas',
+    ],
+    features: [
+      'Resume-based interview question generation',
+      'Job-description-based question generation',
+      'Personalized technical interview preparation',
+    ],
+    github: 'https://github.com/saquib-17/techquery-ai',
+    liveDemo: 'https://techquery-ai.vercel.app/',
+    status: 'Rebuilding',
+    image: '/images/projects/techquery-ai.png',
+  },
+  {
+    id: 'datamind-ai',
+    number: '02',
     title: 'DataMind AI',
     category: 'AI / Data Analytics',
     description:
@@ -217,7 +241,7 @@ export const userProjects = [
   },
   {
     id: 'smart-ai',
-    number: '02',
+    number: '03',
     title: 'SmartAI',
     category: 'AI / Full-Stack Development',
     description:
@@ -254,7 +278,7 @@ export const userProjects = [
   },
   {
     id: 'speechscribe-ai',
-    number: '03',
+    number: '04',
     title: 'SpeechScribe AI',
     category: 'AI / Full-Stack Development',
     description:
@@ -285,30 +309,6 @@ export const userProjects = [
     liveDemo: 'https://speechscribeai.netlify.app/',
     status: 'Rebuilding',
     image: '/images/projects/speechscribe-ai.png',
-  },
-  {
-    id: 'techquery-ai',
-    number: '04',
-    title: 'TechQuery AI',
-    category: 'AI / Full-Stack Development',
-    description:
-      'An AI-powered interview preparation tool designed to generate personalized technical interview questions based on a candidate\'s resume and target job description.',
-    technologies: [
-      'React',
-      'JavaScript',
-      'Node.js',
-      'Express.js',
-      'MongoDB Atlas',
-    ],
-    features: [
-      'Resume-based interview question generation',
-      'Job-description-based question generation',
-      'Personalized technical interview preparation',
-    ],
-    github: 'https://github.com/saquib-17/techquery-ai',
-    liveDemo: 'https://techquery-ai.vercel.app/',
-    status: 'Rebuilding',
-    image: '/images/projects/techquery-ai.png',
   },
 ]
 

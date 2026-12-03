@@ -1,21 +1,93 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { ChevronDown } from 'lucide-react'
-import { Lottie } from 'lottie-react'
+import { useState, useEffect, useRef } from 'react'
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion'
+import { ChevronDown, BrainCircuit } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext.jsx'
-import heroAnimationDark from '../assets/hero-animation-dark.json'
-import heroAnimationLight from '../assets/hero-animation-light.json'
 import HeroParticleNetwork from './HeroParticleNetwork.jsx'
 import FloatingGeometry from './FloatingGeometry.jsx'
 import { hero } from '../data/portfolio.js'
 
+const floatingBadges = [
+  {
+    id: 'braces',
+    label: '{ }',
+    posClass: 'top-[7%] left-[2%] sm:left-[4%]',
+    accent: 'teal',
+    delay: '0s',
+    depth: 1.15,
+  },
+  {
+    id: 'code-tag',
+    label: '</>',
+    posClass: 'top-[13%] right-[2%] sm:right-[4%]',
+    accent: 'coral',
+    delay: '1.1s',
+    depth: 0.9,
+  },
+  {
+    id: 'java',
+    label: 'Java',
+    posClass: 'top-[44%] left-[0%] sm:left-[-2%]',
+    accent: 'teal',
+    delay: '2.1s',
+    depth: 1.25,
+    hasDot: true,
+  },
+  {
+    id: 'mern',
+    label: 'MERN',
+    posClass: 'top-[49%] right-[0%] sm:right-[-2%]',
+    accent: 'coral',
+    delay: '0.7s',
+    depth: 1.05,
+    hasDot: true,
+  },
+  {
+    id: 'ai-node',
+    label: 'AI',
+    isNeuralNode: true,
+    posClass: 'bottom-[20%] left-[4%] sm:left-[6%]',
+    accent: 'teal',
+    delay: '1.6s',
+    depth: 1.3,
+  },
+]
+
 export default function Hero() {
   const { isLight } = useTheme()
+  const prefersReducedMotion = useReducedMotion()
+  const sectionRef = useRef(null)
   const [currentText, setCurrentText] = useState('')
   const [currentIndex, setCurrentIndex] = useState(0)
 
+  // Normalized mouse coordinates (-0.5 to 0.5) for smooth reverse parallax
+  const mouseX = useMotionValue(0)
+  const mouseY = useMotionValue(0)
+  const smoothX = useSpring(mouseX, { stiffness: 110, damping: 22 })
+  const smoothY = useSpring(mouseY, { stiffness: 110, damping: 22 })
+
+  // Layered parallax shifts (reverse direction for floating badges, subtle depth for rings)
+  const badgeShiftX = useTransform(smoothX, [-0.5, 0.5], [14, -14])
+  const badgeShiftY = useTransform(smoothY, [-0.5, 0.5], [10, -10])
+  const ringShiftX = useTransform(smoothX, [-0.5, 0.5], [6, -6])
+  const ringShiftY = useTransform(smoothY, [-0.5, 0.5], [5, -5])
+  const portraitRotateY = useTransform(smoothX, [-0.5, 0.5], [-3, 3])
+  const portraitRotateX = useTransform(smoothY, [-0.5, 0.5], [3, -3])
+
+  const handleMouseMove = (e) => {
+    if (prefersReducedMotion || !sectionRef.current) return
+    const rect = sectionRef.current.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+    mouseX.set(nx)
+    mouseY.set(ny)
+  }
+
+  const handleMouseLeave = () => {
+    mouseX.set(0)
+    mouseY.set(0)
+  }
+
   const titles = hero.typewriterTitles
-  const animationData = isLight ? heroAnimationLight : heroAnimationDark
 
   useEffect(() => {
     const text = titles[currentIndex]
@@ -44,7 +116,10 @@ export default function Hero() {
 
   return (
     <section
+      ref={sectionRef}
       id="home"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
       className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20 sm:pt-24 pb-12 sm:pb-14 text-center md:text-left"
       style={{ background: 'var(--gradient-hero)' }}
     >
@@ -130,39 +205,172 @@ export default function Hero() {
             </motion.div>
           </div>
 
-          {/* Right Column: Dynamic Theme-Aware Illustration with Ambient Aura */}
+          {/* Right Column: Seamless Cutout Portrait + Layered Animated Developer Backdrop */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="flex items-center justify-center relative group mt-4 md:mt-0"
+            initial={{ opacity: 0, scale: 0.96, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.15 }}
+            className="flex items-center justify-center relative mt-4 md:mt-0"
+            style={{ perspective: '1000px' }}
           >
-            {/* Ambient Radial Halo Backdrop */}
-            <div
-              className={`absolute inset-0 w-full h-full max-w-[340px] max-h-[340px] m-auto rounded-full blur-3xl pointer-events-none transition-all duration-700 ${
-                isLight
-                  ? 'bg-gradient-to-tr from-cyan-400/20 via-primary/15 to-secondary/10'
-                  : 'bg-gradient-to-tr from-primary/25 via-cyan/20 to-secondary/15 animate-pulse'
-              }`}
-            />
+            {/* Dedicated Portrait Stage Container */}
+            <div className="relative w-full max-w-[270px] sm:max-w-[330px] md:max-w-[370px] lg:max-w-[420px] mx-auto flex items-center justify-center">
+              {/* Layer 1: Ambient Breathing Glow Orbs Behind Shoulders (Teal & Coral-Pink) */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none flex items-center justify-center z-0"
+              >
+                {/* Left/Upper-Right Teal Orb (#64ffda / #2dd4bf) */}
+                <div
+                  className="animate-hero-orb-teal absolute top-[18%] left-[6%] w-[170px] h-[170px] sm:w-[230px] sm:h-[230px] rounded-full blur-3xl"
+                  style={{
+                    background: isLight
+                      ? 'radial-gradient(circle, rgba(20, 184, 166, 0.24) 0%, rgba(45, 212, 191, 0.08) 55%, transparent 75%)'
+                      : 'radial-gradient(circle, rgba(100, 255, 218, 0.24) 0%, rgba(45, 212, 191, 0.1) 55%, transparent 75%)',
+                  }}
+                />
+                {/* Right Shoulder Coral-Pink Orb (#f43f5e / #e11d48) */}
+                <div
+                  className="animate-hero-orb-coral absolute bottom-[22%] right-[6%] w-[160px] h-[160px] sm:w-[215px] sm:h-[215px] rounded-full blur-3xl"
+                  style={{
+                    background: isLight
+                      ? 'radial-gradient(circle, rgba(244, 63, 94, 0.18) 0%, rgba(225, 29, 72, 0.06) 55%, transparent 75%)'
+                      : 'radial-gradient(circle, rgba(244, 63, 94, 0.2) 0%, rgba(225, 29, 72, 0.08) 55%, transparent 75%)',
+                  }}
+                />
+              </div>
 
-            {/* Floating Interactive Illustration Shell */}
-            <motion.div
-              animate={{ y: [-4, 6, -4] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative z-10 w-full flex items-center justify-center"
-            >
-              {/* Subtle Floating Geometric Accent Elements */}
+              {/* Layer 2: Counter-Rotating Tech Orbit Rings */}
+              <motion.div
+                aria-hidden="true"
+                style={prefersReducedMotion ? undefined : { x: ringShiftX, y: ringShiftY }}
+                className="absolute inset-0 pointer-events-none flex items-center justify-center z-[1]"
+              >
+                <div className="relative w-[248px] h-[248px] sm:w-[320px] sm:h-[320px] lg:w-[390px] lg:h-[390px]">
+                  {/* Outer Slow Counter-Clockwise Ring (45s) */}
+                  <svg
+                    viewBox="0 0 400 400"
+                    className="w-full h-full animate-orbit-ccw"
+                    fill="none"
+                  >
+                    <circle
+                      cx="200"
+                      cy="200"
+                      r="192"
+                      stroke={isLight ? 'rgba(22, 166, 173, 0.22)' : 'rgba(100, 255, 218, 0.18)'}
+                      strokeWidth="1.25"
+                      strokeDasharray="3 10"
+                    />
+                    <circle
+                      cx="200"
+                      cy="8"
+                      r="3"
+                      fill={isLight ? 'rgba(22, 166, 173, 0.55)' : 'rgba(100, 255, 218, 0.65)'}
+                    />
+                    <circle
+                      cx="392"
+                      cy="200"
+                      r="2.5"
+                      fill={isLight ? 'rgba(225, 29, 72, 0.45)' : 'rgba(244, 63, 94, 0.55)'}
+                    />
+                  </svg>
+
+                  {/* Inner Clockwise Dashed Ring (30s) */}
+                  <svg
+                    viewBox="0 0 320 320"
+                    className="absolute inset-[11%] w-[78%] h-[78%] animate-orbit-cw"
+                    fill="none"
+                  >
+                    <circle
+                      cx="160"
+                      cy="160"
+                      r="152"
+                      stroke={isLight ? 'rgba(225, 29, 72, 0.18)' : 'rgba(244, 63, 94, 0.18)'}
+                      strokeWidth="1.25"
+                      strokeDasharray="8 12"
+                    />
+                    <circle
+                      cx="160"
+                      cy="8"
+                      r="2.5"
+                      fill={isLight ? 'rgba(225, 29, 72, 0.5)' : 'rgba(244, 63, 94, 0.6)'}
+                    />
+                    <circle
+                      cx="160"
+                      cy="312"
+                      r="2.5"
+                      fill={isLight ? 'rgba(22, 166, 173, 0.5)' : 'rgba(45, 212, 191, 0.6)'}
+                    />
+                  </svg>
+                </div>
+              </motion.div>
+
+              {/* Layer 2.5: Existing Subtle Floating Geometry Accent */}
               <FloatingGeometry variant="hero" />
 
-              <Lottie
-                key={isLight ? 'hero-light' : 'hero-dark'}
-                src={animationData}
-                loop={true}
-                autoplay={true}
-                className="w-full h-auto max-w-[240px] sm:max-w-[300px] lg:max-w-[380px] drop-shadow-md select-none pointer-events-none"
-              />
-            </motion.div>
+              {/* Layer 3: Transparent Cutout Portrait with Bottom Linear Fade & Subtle Tilt */}
+              <motion.div
+                style={
+                  prefersReducedMotion
+                    ? undefined
+                    : { rotateX: portraitRotateX, rotateY: portraitRotateY }
+                }
+                className="relative z-10 w-full max-w-[250px] sm:max-w-[310px] md:max-w-[350px] lg:max-w-[395px] mx-auto"
+              >
+                <img
+                  src="/images/mohammed-saquib-ansari-hero.png"
+                  alt="Mohammed Saquib Ansari - MCA Student & Aspiring Software Developer"
+                  title="Mohammed Saquib Ansari"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  style={{
+                    maskImage: 'linear-gradient(to bottom, black 75%, transparent 100%)',
+                    WebkitMaskImage: 'linear-gradient(to bottom, black 75%, transparent 100%)',
+                  }}
+                  className="w-full h-auto block object-contain select-none pointer-events-none"
+                />
+              </motion.div>
+
+              {/* Layer 4: Glassmorphic Floating Developer Badges with Staggered Bob & Reverse Parallax */}
+              <motion.div
+                aria-hidden="true"
+                style={prefersReducedMotion ? undefined : { x: badgeShiftX, y: badgeShiftY }}
+                className="absolute inset-0 pointer-events-none z-20"
+              >
+                {floatingBadges.map((badge) => {
+                  const isTeal = badge.accent === 'teal'
+                  const badgeStyleClass = isLight
+                    ? isTeal
+                      ? 'bg-white/85 text-slate-800 border-teal-500/30 shadow-[0_8px_20px_rgba(15,23,42,0.08)]'
+                      : 'bg-white/85 text-slate-800 border-rose-500/30 shadow-[0_8px_20px_rgba(15,23,42,0.08)]'
+                    : isTeal
+                      ? 'bg-[#0b1b29]/85 text-[#64ffda] border-[#2dd4bf]/30 shadow-[0_8px_24px_rgba(0,0,0,0.38)]'
+                      : 'bg-[#0b1b29]/85 text-[#fb7185] border-[#f43f5e]/30 shadow-[0_8px_24px_rgba(0,0,0,0.38)]'
+
+                  return (
+                    <div key={badge.id} className={`absolute ${badge.posClass}`}>
+                      <div
+                        className={`animate-badge-bob inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full backdrop-blur-md border font-mono text-[10px] sm:text-[11px] font-semibold tracking-wide ${badgeStyleClass}`}
+                        style={{ animationDelay: badge.delay }}
+                      >
+                        {badge.hasDot && (
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              isTeal ? 'bg-[#2dd4bf]' : 'bg-[#f43f5e]'
+                            }`}
+                          />
+                        )}
+                        {badge.isNeuralNode && (
+                          <BrainCircuit className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                        )}
+                        <span>{badge.label}</span>
+                      </div>
+                    </div>
+                  )
+                })}
+              </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>
